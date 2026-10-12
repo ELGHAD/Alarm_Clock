@@ -1,121 +1,167 @@
-# Alarm Clock — Réveil en Java Pur avec Gestion Audio Avancée
+# Alarm Clock
 
-> Un réveil en ligne de commande écrit entièrement en Java pur (aucune dépendance externe), démontrant une maîtrise de la concurrence, du traitement audio bas niveau et de la gestion robuste des erreurs.
+A lightweight command-line alarm clock built with pure Java, featuring scheduled execution, audio playback, snooze functionality, and fallback alerts without external dependencies.
 
-<p align="left">
-  <img src="https://img.shields.io/badge/Java-ED8B00?style=flat&logo=openjdk&logoColor=white" alt="Java" />
-  <img src="https://img.shields.io/badge/Concurrency-ScheduledExecutorService-4479A1?style=flat" alt="Concurrency" />
-  <img src="https://img.shields.io/badge/Audio-javax.sound-informational?style=flat" alt="Audio" />
-  <img src="https://img.shields.io/badge/Dependencies-None-brightgreen?style=flat" alt="No dependencies" />
-  <img src="https://img.shields.io/badge/status-active-success" alt="Status" />
-</p>
+![Java](https://img.shields.io/badge/Java-Core%20Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Concurrency](https://img.shields.io/badge/Concurrency-ScheduledExecutorService-4479A1?style=for-the-badge)
+![Audio](https://img.shields.io/badge/Audio-Java%20Sound-6A5ACD?style=for-the-badge)
+![Dependencies](https://img.shields.io/badge/Dependencies-None-brightgreen?style=for-the-badge)
 
----
+## Overview
 
-## Aperçu du projet
+Alarm Clock is a standalone Java application designed to explore time-based task scheduling, audio playback, and resource management using the Java standard library.
 
-Ce projet a été conçu pour approfondir des sujets souvent survolés dans les projets académiques classiques : la planification temporelle précise, la lecture audio bas niveau en Java et la gestion défensive des erreurs runtime. Plutôt que de s'appuyer sur un framework, **Alarm Clock** est écrit en Java pur et manipule directement les API `javax.sound` et `java.util.concurrent`, ce qui en fait un bon exemple de code utilitaire propre, autonome et sans dépendance externe.
+The application allows users to schedule an alarm, listen to an audio alert, postpone the alarm using snooze, or dismiss it through a simple command-line interface.
 
-Ce projet s'adresse à toute personne souhaitant évaluer une compréhension fine de la JVM sur des sujets précis : gestion du temps, threads planifiés et flux audio — des compétences transférables à des contextes bien plus larges (jobs planifiés, traitement de flux, systèmes temps réel légers).
+Rather than relying on an external framework, the project uses Java's concurrency utilities and Java Sound API to demonstrate practical programming concepts in a small, focused application.
 
----
+## Features
 
-## Points forts techniques à retenir
+- **Alarm scheduling:** Set an alarm using the 24-hour `HH:mm` format.
+- **Scheduled execution:** Use `ScheduledExecutorService` to schedule the alarm.
+- **Countdown display:** Show the remaining time until the alarm.
+- **Looping audio playback:** Play the configured WAV audio repeatedly when the alarm triggers.
+- **Snooze functionality:** Postpone the alarm by five minutes by default.
+- **Alarm dismissal:** Stop the alert and exit the application.
+- **Audio fallback:** Fall back to system beeps when audio playback fails, as implemented.
+- **No external dependencies:** Use Java standard-library APIs for scheduling and audio operations.
 
-> Un projet volontairement petit dans son périmètre (outil CLI), mais qui illustre des compétences précises et vérifiables à l'ouverture du code :
+## Technology Stack
 
-- **Planification précise avec `ScheduledExecutorService`** — calcul du délai exact jusqu'à la prochaine occurrence de l'heure demandée, avec bascule automatique sur le lendemain si l'heure est déjà passée
-- **Manipulation audio bas niveau** — décodage WAV vers du PCM 16 bits pour garantir la compatibilité de lecture, gestion propre de l'ouverture/fermeture des ressources `Clip` et `AudioInputStream`
-- **Gestion défensive des erreurs** — repli automatique sur des bips système si le fichier audio est introuvable ou si la lecture échoue, pour ne jamais laisser l'utilisateur sans alerte
-- **Zéro dépendance externe** — l'intégralité du projet repose sur la bibliothèque standard Java, sans framework
-
----
-
-## Fonctionnalités clés
-
-- Planification d'alarme à une heure précise (format 24h, `HH:mm`)
-- Lecture audio en boucle continue au déclenchement de l'alarme
-- Fonction "snooze" (répétition différée, 5 minutes par défaut, configurable dans le code)
-- Affichage d'un compte à rebours lisible ("in 1h 12m 03s")
-- Interface console simple et interactive (snooze / dismiss)
-
----
-
-## Architecture & Stack technique
-
-| Catégorie | Détail |
+| Technology | Purpose |
 |---|---|
-| **Langage** | Java (aucune dépendance externe) |
-| **Concurrence** | `java.util.concurrent.ScheduledExecutorService` |
-| **Audio** | `javax.sound.sampled` (Clip, AudioInputStream, décodage PCM) |
-| **Interface** | Console (CLI) |
-| **Build** | Projet IntelliJ IDEA (`.iml`) |
+| Java | Core application logic |
+| `java.util.concurrent` | Scheduled task execution |
+| `ScheduledExecutorService` | Alarm scheduling |
+| `javax.sound.sampled` | Audio streams and playback |
+| Java CLI | User interaction |
+| IntelliJ IDEA | Development environment |
 
----
+## How It Works
+
+```text
+User Input
+    |
+    v
+Parse Target Time
+    |
+    v
+Calculate Delay
+    |
+    v
+Schedule Alarm
+    |
+    v
+Play Audio Alert
+    |
+    v
+User Action
+    |
+    +---- Snooze ----> Schedule Again
+    |
+    +---- Dismiss ---> Stop and Exit
+```
+
+### Alarm Scheduling
+
+The application calculates the delay until the next occurrence of the requested time. If that time has already passed for the current day, the alarm is scheduled for the following day.
+
+The scheduled task is managed using `ScheduledExecutorService`.
+
+As with ordinary JVM scheduling, the actual trigger time depends on runtime and operating-system conditions.
+
+### Audio Playback
+
+The application uses Java Sound API components such as `Clip` and `AudioInputStream` to manage audio playback.
+
+The implementation also includes audio conversion and fallback behavior intended to improve compatibility when the configured file cannot be played directly.
+
+### Snooze and Dismiss
+
+When the alarm starts, the user can choose to:
+
+- **Snooze:** Stop the current alert and schedule another alarm after the configured delay.
+- **Dismiss:** Stop playback and terminate the application cleanly.
 
 ## Configuration
 
-| Paramètre | Description | Valeur par défaut |
+| Setting | Description | Default |
 |---|---|---|
-| `WAV_PATH` | Chemin vers le fichier audio de l'alarme (format WAV) | `src/A.wav` |
-| `SNOOZE_MINUTES` | Durée du snooze | `5` |
+| `WAV_PATH` | Path to the alarm audio file | `src/A.wav` |
+| `SNOOZE_MINUTES` | Delay before the next alarm | `5` minutes |
 
-Le fichier WAV peut être remplacé par tout fichier PCM 16 bits ou de meilleure qualité ; la conversion est gérée automatiquement lorsque c'est possible.
+These settings are described according to the current project configuration. Check the source code before changing the paths or values.
 
----
+The application is designed to use WAV audio, with PCM conversion attempted where supported by the implementation and available audio formats.
 
-## Fonctionnement
+## Getting Started
 
-1. L'utilisateur saisit une heure cible (ex. `07:30`)
-2. Le délai jusqu'à la prochaine occurrence de cette heure est calculé
-3. Un `ScheduledExecutorService` déclenche l'alarme au moment voulu
-4. Le fichier WAV configuré est joué en boucle continue
-5. L'utilisateur choisit alors :
-   - **Snooze** → arrêt du son en cours, nouvelle alarme programmée 5 minutes plus tard
-   - **Dismiss** → arrêt du son et fin propre du programme
-6. En cas d'échec de lecture audio, un repli sur des bips système est déclenché automatiquement
+### Prerequisites
 
----
+- A compatible JDK.
+- IntelliJ IDEA or another Java IDE.
+- A compatible WAV file for the alarm sound.
 
-## Guide d'installation & Démarrage rapide
-
-### Prérequis
-
-- JDK 8+ (Java)
-- IntelliJ IDEA (ou tout IDE Java)
-
-### 1. Cloner le projet
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/ELGHAD/Alarm_Clock.git
 cd Alarm_Clock
 ```
 
-### 2. Ouvrir le projet
+### 2. Open the project
 
-Ouvrir le dossier dans IntelliJ IDEA (le fichier `Alarm-Clock.iml` est déjà configuré).
+Open the project directory in IntelliJ IDEA and locate the main Java class.
 
-### 3. Lancer l'application
+The repository currently uses an IntelliJ project configuration rather than a Maven or Gradle build.
 
-Exécuter la classe principale du dossier `src/`, puis saisir une heure au format `HH:mm` lorsque le programme le demande.
+### 3. Run the application
 
-> Le dépôt actuel ne contient pas de fichier de build Maven/Gradle. Pour un projet destiné à des recruteurs, pense à ajouter des instructions de compilation en ligne de commande (`javac`) ou un build system, afin que n'importe qui puisse exécuter le projet sans dépendre d'IntelliJ.
+Run the main class from your IDE and enter the desired alarm time when prompted.
 
----
+Use the format:
 
-## Bonnes pratiques mises en œuvre
+```text
+HH:mm
+```
 
-- **Gestion propre des ressources audio** — ouverture et fermeture systématiques de `Clip` et `AudioInputStream`
-- **Robustesse** — repli automatique en cas d'échec audio plutôt qu'un plantage silencieux
-- **Code sans dépendance** — favorise la portabilité et la lisibilité du projet
+For example:
 
----
+```text
+07:30
+```
 
-## Références
+Ensure that the configured audio file exists at the expected path.
 
-- [Java Sound API (javax.sound.sampled)](https://docs.oracle.com/javase/8/docs/api/javax/sound/sampled/package-summary.html)
-- [ScheduledExecutorService — java.util.concurrent](https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/ScheduledExecutorService.html)
+## Engineering Concepts
 
----
+This project demonstrates practical use of several Java fundamentals:
 
-<p align="center">N'hésitez pas à mettre une étoile si ce projet vous a été utile !</p>
+- **Concurrency:** Scheduling work to execute after a calculated delay.
+- **Time calculations:** Determining the next occurrence of a target time.
+- **Audio APIs:** Working with audio streams and playback resources.
+- **Resource management:** Handling audio resources throughout their lifecycle.
+- **Error handling:** Providing fallback behavior when audio playback fails.
+- **Interactive CLI design:** Processing user actions during alarm playback.
+
+## Potential Improvements
+
+- Add a reproducible command-line build using Maven or Gradle.
+- Separate alarm scheduling, audio playback, and user interaction into dedicated components.
+- Add automated tests for time calculations, including alarms scheduled around midnight.
+- Make snooze duration and audio path configurable externally.
+- Improve cancellation, thread shutdown, and audio-resource lifecycle handling.
+- Add structured logging and clearer error messages.
+
+## References
+
+- [Java Sound API](https://docs.oracle.com/javase/8/docs/api/javax/sound/sampled/package-summary.html)
+- [ScheduledExecutorService](https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/ScheduledExecutorService.html)
+
+## Author
+
+**ELGHAD**
+
+- GitHub: https://github.com/ELGHAD
+- Portfolio: https://elghad.github.io/hamza-elrhadiouini-portfolio
+
